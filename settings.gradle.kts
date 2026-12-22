@@ -24,4 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "pokerhelp"
 include(":app")
- 
+include(":desktop")
+include(":shared")
