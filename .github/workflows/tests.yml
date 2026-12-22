@@ -22,4 +22,4 @@ jobs:
             21
             25
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :shared:jvmTest :desktop:test :app:assembleDebug
+      - run: ./gradlew :shared:jvmTest :desktop:test :app:assembleDebug :web:wasmJsBrowserDistribution

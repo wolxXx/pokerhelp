@@ -1,4 +1,7 @@
 # pokerhelp
+
+Im Browser starten: https://wolxxx.github.io/pokerhelp/
+
 app for helping while playing poker. like referree :) 
 
 ## Aufbau
@@ -6,6 +9,7 @@ app for helping while playing poker. like referree :)
 - `shared`: Pokerlogik, Spielablauf und Oberfläche für alle Plattformen
 - `app`: Android-App
 - `desktop`: Desktop-App für macOS, Windows und Linux
+- `web`: Web-App für aktuelle Browser (WebAssembly)
 
 ## Bauen
 
@@ -15,8 +19,17 @@ app for helping while playing poker. like referree :)
 ./gradlew :desktop:packageDeb    # Installer für Linux (nur unter Linux)
 ./gradlew :desktop:packageMsi    # Installer für Windows (nur unter Windows)
 ./gradlew :desktop:packageDmg    # Installer für macOS (nur unter macOS)
+./gradlew :web:wasmJsBrowserDevelopmentRun     # Web-App lokal im Browser öffnen
+./gradlew :web:wasmJsBrowserDistribution       # Web-App für den Server bauen
 ./gradlew :shared:jvmTest :desktop:test
 ```
+
+Die fertige Web-App liegt danach in `web/build/dist/wasmJs/productionExecutable`. Der ganze Ordner
+kommt auf einen beliebigen Webserver; per Doppelklick auf `index.html` startet sie nicht.
+Jeder Push auf `main` veröffentlicht sie automatisch über GitHub Pages.
+
+Die Schriften in `web/src/wasmJsMain/composeResources/font` enthalten nur die verwendeten
+Sonderzeichen aus DejaVu Sans (freie DejaVu-Lizenz) und Noto Color Emoji (SIL Open Font License).
 
 ## Neue Version veröffentlichen
 

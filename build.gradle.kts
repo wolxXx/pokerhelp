@@ -7,4 +7,5 @@ plugins {
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.jetbrains.kotlin.plugin.serialization) apply false
+    id("io.github.ben-manes.versions") version "0.67.0"
 }
