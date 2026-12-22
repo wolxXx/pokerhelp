@@ -47,8 +47,18 @@ data class PokerUiState(
     val bigBlind: Int = DEFAULT_BIG_BLIND,
     val dealerId: String = "1",
     /** Zu Beginn der Hand automatisch gesetzte Blinds je Spieler-ID. */
-    val postedBlinds: Map<String, Int> = emptyMap()
+    val postedBlinds: Map<String, Int> = emptyMap(),
+    /** Spieler, die zu Beginn dieser Hand keine Coins mehr hatten. */
+    val outPlayerIds: Set<String> = emptySet()
 ) {
+    /**
+     * Ausgeschiedene stehen unten. [players] selbst bleibt in Sitzreihenfolge, weil sich Dealer
+     * und Blinds danach richten. Die Anzeige ändert sich nur von Hand zu Hand, damit beim
+     * Eintippen von Coins keine Karte verspringt.
+     */
+    val playersForDisplay: List<Player>
+        get() = players.sortedBy { it.id in outPlayerIds }
+
     val blindPositions: BlindPositions?
         get() = BlindPositions.of(players, dealerId)
 
@@ -321,7 +331,10 @@ class PokerViewModel(
             )
             // Vom Dealer der gespielten Hand aus zählen, auch wenn er gerade ausgeschieden ist.
             val handDealerId = currentState.blindPositions?.dealerId ?: currentState.dealerId
-            cleared.withDealerAfter(handDealerId).withPostedBlinds()
+            cleared
+                .copy(outPlayerIds = cleared.players.filter { it.isEliminated }.map { it.id }.toSet())
+                .withDealerAfter(handDealerId)
+                .withPostedBlinds()
         }
         calculateEvaluation()
     }
@@ -351,7 +364,8 @@ class PokerViewModel(
         smallBlind = smallBlind,
         bigBlind = bigBlind,
         dealerId = dealerId,
-        postedBlinds = postedBlinds
+        postedBlinds = postedBlinds,
+        outPlayerIds = outPlayerIds
     )
 
     private fun PokerUiState.restoredFrom(saved: SavedGame?): PokerUiState? = saved?.let {
@@ -361,7 +375,8 @@ class PokerViewModel(
             smallBlind = it.smallBlind,
             bigBlind = it.bigBlind,
             dealerId = it.dealerId,
-            postedBlinds = it.postedBlinds
+            postedBlinds = it.postedBlinds,
+            outPlayerIds = it.outPlayerIds
         )
     }
 

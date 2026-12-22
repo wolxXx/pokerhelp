@@ -321,7 +321,7 @@ private fun SetupPaneContent(
         }
 
         items(
-            items = uiState.players,
+            items = uiState.playersForDisplay,
             key = { it.id }
         ) { player ->
             PlayerInputCard(

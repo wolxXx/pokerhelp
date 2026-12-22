@@ -195,4 +195,41 @@ class PokerViewModelTest {
 
         assertEquals(before, state)
     }
+
+    @Test
+    fun eliminatedPlayersMoveToBottomOnNextHand() {
+        viewModel.addPlayer()
+        val third = state.players[2].id
+        // Spieler 1 verliert alles gegen Spieler 2, Spieler 3 passt.
+        viewModel.togglePlayerAllIn("1", true)
+        viewModel.togglePlayerAllIn("2", true)
+        viewModel.togglePlayerFold(third, true)
+        pick(CardPickerTarget.PlayerHoleCard("1", 0), Rank.KING, Suit.SPADES)
+        pick(CardPickerTarget.PlayerHoleCard("1", 1), Rank.KING, Suit.HEARTS)
+        pick(CardPickerTarget.PlayerHoleCard("2", 0), Rank.ACE, Suit.SPADES)
+        pick(CardPickerTarget.PlayerHoleCard("2", 1), Rank.ACE, Suit.HEARTS)
+        listOf(Rank.TEN, Rank.EIGHT, Rank.SIX, Rank.FOUR, Rank.TWO).forEachIndexed { i, rank ->
+            pick(CardPickerTarget.CommunitySlot(i), rank, if (i % 2 == 0) Suit.CLUBS else Suit.DIAMONDS)
+        }
+        assertEquals(listOf("1", "2", third), state.playersForDisplay.map { it.id })
+
+        viewModel.startNextHand()
+
+        assertEquals(listOf("2", third, "1"), state.playersForDisplay.map { it.id })
+        assertEquals("Sitzreihenfolge bleibt", listOf("1", "2", third), state.players.map { it.id })
+
+        // Weder Tippen noch Neustart verschiebt die Karten während der Hand.
+        viewModel.updatePlayerStack("1", 500)
+        viewModel.updatePlayerStack("2", 0)
+        assertEquals(listOf("2", third, "1"), state.playersForDisplay.map { it.id })
+        viewModel = PokerViewModel(storage, dispatcher)
+        assertEquals(listOf("2", third, "1"), state.playersForDisplay.map { it.id })
+
+        // Nach dem Wiedereinstieg kehrt der Spieler zur nächsten Hand an seinen Platz zurück.
+        viewModel.updatePlayerStack("2", 1000)
+        viewModel.togglePlayerFold("2", true)
+        viewModel.togglePlayerFold(third, true)
+        viewModel.startNextHand()
+        assertEquals(listOf("1", "2", third), state.playersForDisplay.map { it.id })
+    }
 }

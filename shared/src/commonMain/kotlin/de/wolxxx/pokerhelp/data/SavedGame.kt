@@ -15,7 +15,8 @@ data class SavedGame(
     val smallBlind: Int,
     val bigBlind: Int,
     val dealerId: String,
-    val postedBlinds: Map<String, Int>
+    val postedBlinds: Map<String, Int>,
+    val outPlayerIds: Set<String> = emptySet()
 )
 
 @Serializable
@@ -39,7 +40,8 @@ internal data class SavedGameJson(
     val smallBlind: Int,
     val bigBlind: Int,
     val dealerId: String,
-    val postedBlinds: Map<String, Int>
+    val postedBlinds: Map<String, Int>,
+    val outPlayerIds: Set<String> = emptySet()
 )
 
 object SavedGameCodec {
@@ -66,7 +68,8 @@ object SavedGameCodec {
             smallBlind = game.smallBlind,
             bigBlind = game.bigBlind,
             dealerId = game.dealerId,
-            postedBlinds = game.postedBlinds
+            postedBlinds = game.postedBlinds,
+            outPlayerIds = game.outPlayerIds
         )
     )
 
@@ -97,7 +100,8 @@ object SavedGameCodec {
         smallBlind = smallBlind,
         bigBlind = bigBlind,
         dealerId = dealerId,
-        postedBlinds = postedBlinds
+        postedBlinds = postedBlinds,
+        outPlayerIds = outPlayerIds
     )
 
     private fun Card.toJson() = CardJson(rank.name, suit.name)
