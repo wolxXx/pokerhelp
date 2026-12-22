@@ -39,7 +39,7 @@ compose.desktop {
             // Jedes Format lässt sich nur auf seinem eigenen System bauen.
             targetFormats(TargetFormat.Deb, TargetFormat.Msi, TargetFormat.Dmg)
             packageName = "PokerHelp"
-            packageVersion = "1.0.0"
+            packageVersion = providers.gradleProperty("appVersion").getOrElse("1.0.0")
             description = "Hilft beim Auswerten von Texas-Hold'em-Runden"
             vendor = "wolxXx"
 

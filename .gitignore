@@ -12,3 +12,7 @@ local.properties
 # Persönliche IDE-Einstellungen mit lokalen Pfaden
 /.idea/deploymentTargetSelector.xml
 /.idea/deviceManager.xml
+# Signaturschlüssel gehören nie ins Repo
+*.jks
+*.keystore
+*.p12
