@@ -29,6 +29,33 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Ganz am Anfang, damit ein falscher Schlüssel nicht erst nach allen Builds auffällt.
+      - name: Android-Schlüssel prüfen
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          file="$RUNNER_TEMP/release.p12"
+          [[ -n "$KEYSTORE_BASE64" ]] || fail "Das Secret ANDROID_KEYSTORE_BASE64 fehlt."
+          [[ -n "$KEYSTORE_PASSWORD" ]] || fail "Das Secret ANDROID_KEYSTORE_PASSWORD fehlt."
+          base64 --decode <<< "$KEYSTORE_BASE64" > "$file" ||
+            fail "ANDROID_KEYSTORE_BASE64 ist kein gültiges Base64, vermutlich unvollständig kopiert."
+          size=$(stat -c %s "$file")
+          if ! output=$(keytool -J-Duser.language=en -list -keystore "$file" -alias pokerhelp \
+              -storepass:env KEYSTORE_PASSWORD 2>&1); then
+            case "$output" in
+              *"password was incorrect"*)
+                [[ "$KEYSTORE_PASSWORD" == "${KEYSTORE_PASSWORD//[[:space:]]/}" ]] ||
+                  fail "ANDROID_KEYSTORE_PASSWORD ist falsch und enthält Leerzeichen oder Zeilenumbrüche."
+                fail "ANDROID_KEYSTORE_PASSWORD passt nicht zur Schlüsseldatei ($size Bytes)." ;;
+              *"does not exist"*)
+                fail "Die Schlüsseldatei ($size Bytes) enthält keinen Schlüssel namens pokerhelp." ;;
+              *)
+                fail "Die Schlüsseldatei ist beschädigt oder unvollständig ($size Bytes angekommen)." ;;
+            esac
+          fi
 
   desktop:
     needs: version
@@ -95,21 +122,7 @@ jobs:
       - name: Signaturschlüssel bereitstellen
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          if [[ -z "$KEYSTORE_BASE64" ]]; then
-            echo "::error::Das Secret ANDROID_KEYSTORE_BASE64 fehlt."
-            exit 1
-          fi
-          if ! base64 --decode <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.p12"; then
-            echo "::error::ANDROID_KEYSTORE_BASE64 ist kein gültiges Base64, vermutlich unvollständig kopiert."
-            exit 1
-          fi
-          if ! keytool -list -keystore "$RUNNER_TEMP/release.p12" -alias pokerhelp \
-              -storepass:env KEYSTORE_PASSWORD > /dev/null; then
-            echo "::error::Schlüssel nicht lesbar: ANDROID_KEYSTORE_BASE64 unvollständig oder ANDROID_KEYSTORE_PASSWORD falsch."
-            exit 1
-          fi
+        run: base64 --decode <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.p12"
       - name: APK bauen
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
