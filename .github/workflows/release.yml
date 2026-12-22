@@ -62,8 +62,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew :desktop:test
       - run: ./gradlew ":desktop:$TASK" "-PappVersion=$VERSION"
+      # Nur Apple Silicon verlangt eine Signatur; auf Intel bleibt die App unsigniert.
       - name: App-Signatur prüfen
-        if: runner.os == 'macOS'
+        if: matrix.name == 'mac-apple-silicon'
         run: codesign --verify --deep --verbose=2 desktop/build/compose/binaries/main/app/PokerHelp.app
       - name: Installer benennen
         run: |
@@ -94,12 +95,21 @@ jobs:
       - name: Signaturschlüssel bereitstellen
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           if [[ -z "$KEYSTORE_BASE64" ]]; then
             echo "::error::Das Secret ANDROID_KEYSTORE_BASE64 fehlt."
             exit 1
           fi
-          base64 --decode <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.p12"
+          if ! base64 --decode <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.p12"; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 ist kein gültiges Base64, vermutlich unvollständig kopiert."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/release.p12" -alias pokerhelp \
+              -storepass:env KEYSTORE_PASSWORD > /dev/null; then
+            echo "::error::Schlüssel nicht lesbar: ANDROID_KEYSTORE_BASE64 unvollständig oder ANDROID_KEYSTORE_PASSWORD falsch."
+            exit 1
+          fi
       - name: APK bauen
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
