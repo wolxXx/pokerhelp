@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -33,6 +34,7 @@ import kotlin.math.roundToInt
 fun PlayerInputCard(
     player: Player,
     canRemove: Boolean,
+    canMoveUp: Boolean,
     onNameChange: (String) -> Unit,
     positionLabel: String?,
     potOdds: PotOdds?,
@@ -45,6 +47,7 @@ fun PlayerInputCard(
     onCardSlotClick: (cardIndex: Int) -> Unit,
     onCardSlotClear: (cardIndex: Int) -> Unit,
     onRemovePlayer: () -> Unit,
+    onMoveUp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -89,6 +92,18 @@ fun PlayerInputCard(
                     isError = player.isBetTooHigh,
                     modifier = Modifier.weight(1f)
                 )
+                // Beim obersten Spieler nur ausgegraut, damit die Felder untereinander bündig bleiben.
+                IconButton(
+                    onClick = onMoveUp,
+                    enabled = canMoveUp,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ArrowUpward,
+                        contentDescription = "Spieler nach oben",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
                 if (canRemove) {
                     IconButton(
                         onClick = onRemovePlayer,

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -62,5 +63,19 @@ class DesktopAppTest {
         onNodeWithText("Auswertung").assertIsDisplayed()
         onNodeWithContentDescription("Zurück").performClick()
         onNodeWithText("Board").assertIsDisplayed()
+    }
+
+    @Test
+    fun arrowMovesPlayerUp() = runDesktopComposeUiTest(width = 412, height = 915) {
+        showApp()
+        onNodeWithText("Hinzufügen").performClick()
+        waitForIdle()
+        onAllNodesWithContentDescription("Spieler nach oben")[2].performClick()
+        waitForIdle()
+        screenshot("reordered")
+        assertEquals(
+            listOf("Spieler 1", "Spieler 3", "Spieler 2"),
+            storage.load()!!.players.map { it.name }
+        )
     }
 }

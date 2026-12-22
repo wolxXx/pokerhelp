@@ -327,6 +327,7 @@ private fun SetupPaneContent(
             PlayerInputCard(
                 player = player,
                 canRemove = uiState.players.size > 2,
+                canMoveUp = uiState.playerAbove(player.id) != null,
                 onNameChange = { newName -> viewModel.updatePlayerName(player.id, newName) },
                 positionLabel = positions?.labelFor(player.id),
                 potOdds = uiState.potOddsFor(player),
@@ -342,7 +343,9 @@ private fun SetupPaneContent(
                 onCardSlotClear = { cardIndex ->
                     viewModel.clearCardSlot(CardPickerTarget.PlayerHoleCard(player.id, cardIndex))
                 },
-                onRemovePlayer = { viewModel.removePlayer(player.id) }
+                onRemovePlayer = { viewModel.removePlayer(player.id) },
+                onMoveUp = { viewModel.movePlayerUp(player.id) },
+                modifier = Modifier.animateItem()
             )
         }
 

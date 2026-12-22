@@ -232,4 +232,45 @@ class PokerViewModelTest {
         viewModel.startNextHand()
         assertEquals(listOf("1", "2", third), state.playersForDisplay.map { it.id })
     }
+
+    @Test
+    fun movingPlayerUpChangesSeatsAndBlinds() {
+        viewModel.addPlayer()
+        val third = state.players[2].id
+        assertNull(state.playerAbove("1"))
+
+        viewModel.movePlayerUp(third)
+
+        assertEquals(listOf("1", third, "2"), state.players.map { it.id })
+        // Dealer bleibt Spieler 1, die Blinds folgen der neuen Reihenfolge.
+        assertEquals(listOf(0, 10, 20), state.players.map { it.betAmount })
+
+        viewModel.updatePlayerBet("2", 300)
+        viewModel.movePlayerUp("2")
+        assertEquals(listOf("1", "2", third), state.players.map { it.id })
+        assertEquals("Einsätze bleiben in laufender Hand", listOf(0, 300, 10), state.players.map { it.betAmount })
+
+        viewModel.movePlayerUp("1")
+        assertEquals("Ganz oben passiert nichts", listOf("1", "2", third), state.players.map { it.id })
+    }
+
+    @Test
+    fun movingSkipsEliminatedPlayers() {
+        viewModel.addPlayer()
+        val third = state.players[2].id
+        val saved = storage.load()!!
+        storage.save(
+            saved.copy(
+                players = saved.players.map { if (it.id == "2") it.copy(startingStack = 0, betAmount = 0) else it },
+                outPlayerIds = setOf("2")
+            )
+        )
+        viewModel = PokerViewModel(storage, dispatcher)
+        assertEquals(listOf("1", third, "2"), state.playersForDisplay.map { it.id })
+        assertNull("Ausgeschiedene bleiben unten", state.playerAbove("2"))
+
+        viewModel.movePlayerUp(third)
+
+        assertEquals(listOf(third, "1", "2"), state.playersForDisplay.map { it.id })
+    }
 }

@@ -59,6 +59,13 @@ data class PokerUiState(
     val playersForDisplay: List<Player>
         get() = players.sortedBy { it.id in outPlayerIds }
 
+    /** Der Spieler, vor den [playerId] beim Hochschieben rückt; Ausgeschiedene bleiben unten. */
+    fun playerAbove(playerId: String): Player? {
+        val index = playersForDisplay.indexOfFirst { it.id == playerId }
+        val above = playersForDisplay.getOrNull(index - 1) ?: return null
+        return above.takeIf { (it.id in outPlayerIds) == (playerId in outPlayerIds) }
+    }
+
     val blindPositions: BlindPositions?
         get() = BlindPositions.of(players, dealerId)
 
@@ -132,6 +139,18 @@ class PokerViewModel(
                 currentState.dealerId
             }
             currentState.copy(players = updated, dealerId = dealerId)
+        }
+    }
+
+    /** Setzt den Spieler einen Platz nach oben. Dealer und Blinds folgen der neuen Sitzreihenfolge. */
+    fun movePlayerUp(playerId: String) {
+        updateSetup { currentState ->
+            val above = currentState.playerAbove(playerId) ?: return@updateSetup currentState
+            val player = currentState.players.first { it.id == playerId }
+            val reordered = currentState.players.toMutableList()
+            reordered.remove(player)
+            reordered.add(reordered.indexOf(above), player)
+            currentState.copy(players = reordered)
         }
     }
 
